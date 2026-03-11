@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>iLink - Modern Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --ios-bg: #f2f2f7;
+            --ios-card: rgba(255, 255, 255, 0.75);
+            --ios-accent: #007aff;
+            --ios-text: #000000;
+            --ios-secondary: #8e8e93;
+            --blur: saturate(180%) blur(20px);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --ios-bg: #000000;
+            --ios-card: rgba(28, 28, 30, 0.75);
+            --ios-text: #ffffff;
+            --ios-secondary: #aeaeb2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--ios-bg); color: var(--ios-text); transition: var(--transition); min-height: 100vh; padding-bottom: 80px; }
+
+        header {
+            position: sticky; top: 0; z-index: 100; padding: 15px 25px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .glass { background: var(--ios-card); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid rgba(255,255,255,0.1); }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+
+        .search-bar {
+            width: 100%; padding: 15px 20px; border-radius: 15px; border: none;
+            margin-bottom: 25px; outline: none; font-size: 16px; transition: 0.3s;
+        }
+
+        /* --- Link Cards --- */
+        .link-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .card { border-radius: 22px; padding: 18px; transition: var(--transition); animation: fadeIn 0.5s ease; display: flex; flex-direction: column; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+
+        .thumb {
+            height: 130px; border-radius: 14px; margin-bottom: 15px;
+            background-color: rgba(0,0,0,0.05); background-size: contain;
+            background-repeat: no-repeat; background-position: center;
+        }
+
+        .card h3 { font-size: 1.1rem; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card p { font-size: 0.85rem; color: var(--ios-secondary); margin-bottom: 12px; height: 38px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+        .tag { display: inline-block; background: rgba(0,122,255,0.1); color: var(--ios-accent); padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; margin: 0 4px 4px 0; font-weight: 600; }
+
+        .card-actions { display: flex; gap: 8px; margin-top: auto; padding-top: 10px; }
+        .btn { border: none; padding: 10px; border-radius: 10px; cursor: pointer; transition: 0.2s; flex: 1; display: flex; justify-content: center; align-items: center; font-size: 0.9rem; }
+        .btn-primary { background: var(--ios-accent); color: white; }
+        .btn-secondary { background: rgba(120,120,128,0.15); color: var(--ios-text); }
+        .btn-danger { background: rgba(255, 59, 48, 0.1); color: #ff3b30; }
+
+        /* --- Modals --- */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 20px; backdrop-filter: blur(8px); }
+        .modal-content { width: 100%; max-width: 1000px; height: 85vh; border-radius: 25px; overflow: hidden; position: relative; box-shadow: 0 20px 40px rgba(0,0,0,0.3); }
+        iframe { width: 100%; height: 100%; border: none; background: white; }
+        
+        .modal-controls { position: absolute; top: 15px; right: 15px; display: flex; gap: 10px; z-index: 1001; }
+        .m-btn { width: 35px; height: 35px; border-radius: 50%; background: white; color: black; display: flex; justify-content: center; align-items: center; cursor: pointer; border: none; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+
+        .form-card { width: 100%; max-width: 450px; padding: 25px; border-radius: 25px; background: var(--ios-bg); }
+        .form-card input, .form-card textarea { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid rgba(0,0,0,0.1); outline: none; }
+
+        .fab { position: fixed; bottom: 25px; right: 25px; width: 60px; height: 60px; border-radius: 30px; background: var(--ios-accent); color: white; display: flex; justify-content: center; align-items: center; font-size: 24px; cursor: pointer; box-shadow: 0 8px 20px rgba(0,122,255,0.4); z-index: 99; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <header class="glass">
+        <h2 style="font-weight: 600;">iLink</h2>
+        <div style="display: flex; gap: 15px; align-items: center;">
+            <i class="fas fa-moon" id="theme-toggle" style="cursor: pointer; font-size: 1.2rem;"></i>
+        </div>
+    </header>
+
+    <div class="container">
+        <input type="text" id="search" class="glass search-bar" placeholder="Cari website atau tag...">
+        <div class="link-grid" id="link-container"></div>
+    </div>
+
+    <div id="form-modal" class="modal">
+        <div class="form-card glass">
+            <h3 id="form-title" style="margin-bottom: 15px;">Tambah Link</h3>
+            <form id="link-form">
+                <input type="hidden" id="edit-id">
+                <input type="text" id="title" placeholder="Judul" required>
+                <input type="url" id="url" placeholder="https://..." required>
+                <textarea id="desc" placeholder="Deskripsi/Catatan" rows="2"></textarea>
+                <input type="text" id="tags" placeholder="Tags (koma)">
+                <input type="text" id="thumb" placeholder="Thumbnail URL (Optional)">
+                <div style="display:flex; gap:10px;">
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeForm()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="preview-modal" class="modal">
+        <div class="modal-content glass">
+            <div class="modal-controls">
+                <button class="m-btn" id="open-new-tab" title="Buka di tab baru"><i class="fas fa-external-link-alt"></i></button>
+                <button class="m-btn" onclick="closePreview()"><i class="fas fa-times"></i></button>
+            </div>
+            <iframe id="preview-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+    </div>
+
+    <div class="fab" onclick="openForm()"><i class="fas fa-plus"></i></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/10.1.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB1P4Q_wXKtfZWBOiv5haVX2maZPWQWASE",
+            authDomain: "save-web-5893b.firebaseapp.com",
+            projectId: "save-web-5893b",
+            storageBucket: "save-web-5893b.firebasestorage.app",
+            messagingSenderId: "588457542883",
+            appId: "1:588457542883:web:eb665774c93534411471d6"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const linksCol = collection(db, "links");
+
+        // --- Render ---
+        onSnapshot(query(linksCol, orderBy("createdAt", "desc")), (snapshot) => {
+            const container = document.getElementById('link-container');
+            container.innerHTML = '';
+            snapshot.docs.forEach(docSnap => {
+                const item = { id: docSnap.id, ...docSnap.data() };
+                const card = document.createElement('div');
+                card.className = 'card glass';
+                
+                const autoFav = `https://www.google.com/s2/favicons?domain=${item.url}&sz=128`;
+                const displayThumb = (item.thumb && item.thumb.trim() !== "") ? item.thumb : autoFav;
+                const tagsHtml = item.tags ? item.tags.split(',').map(t => `<span class="tag">${t.trim()}</span>`).join('') : '';
+
+                card.innerHTML = `
+                    <div class="thumb" style="background-image: url('${displayThumb}')"></div>
+                    <h3>${item.title}</h3>
+                    <p>${item.desc || 'Tanpa deskripsi'}</p>
+                    <div>${tagsHtml}</div>
+                    <div class="card-actions">
+                        <button class="btn btn-primary" onclick="triggerPreview('${item.url}')"><i class="fas fa-play"></i></button>
+                        <button class="btn btn-secondary" onclick="copyLink('${item.url}')"><i class="fas fa-copy"></i></button>
+                        <button class="btn btn-secondary" onclick="prepEdit('${item.id}')"><i class="fas fa-pen"></i></button>
+                        <button class="btn btn-danger" onclick="deleteLink('${item.id}')"><i class="fas fa-trash"></i></button>
+                    </div>
+                `;
+                container.appendChild(card);
+                // Simpan data di memori untuk edit
+                card.dataset.fullData = JSON.stringify(item);
+            });
+        });
+
+        // --- Functions ---
+        window.triggerPreview = (url) => {
+            const modal = document.getElementById('preview-modal');
+            const frame = document.getElementById('preview-frame');
+            frame.src = url;
+            document.getElementById('open-new-tab').onclick = () => window.open(url, '_blank');
+            modal.style.display = 'flex';
+        };
+
+        window.closePreview = () => {
+            document.getElementById('preview-modal').style.display = 'none';
+            document.getElementById('preview-frame').src = '';
+        };
+
+        window.openForm = () => {
+            document.getElementById('form-modal').style.display = 'flex';
+            document.getElementById('link-form').reset();
+            document.getElementById('edit-id').value = '';
+        };
+
+        window.closeForm = () => document.getElementById('form-modal').style.display = 'none';
+
+        window.prepEdit = (id) => {
+            const cards = Array.from(document.querySelectorAll('.card'));
+            const card = cards.find(c => JSON.parse(c.dataset.fullData).id === id);
+            const data = JSON.parse(card.dataset.fullData);
+            
+            openForm();
+            document.getElementById('form-title').innerText = "Edit Link";
+            document.getElementById('edit-id').value = data.id;
+            document.getElementById('title').value = data.title;
+            document.getElementById('url').value = data.url;
+            document.getElementById('desc').value = data.desc || '';
+            document.getElementById('tags').value = data.tags || '';
+            document.getElementById('thumb').value = data.thumb || '';
+        };
+
+        const form = document.getElementById('link-form');
+        form.onsubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const payload = {
+                title: document.getElementById('title').value,
+                url: document.getElementById('url').value,
+                desc: document.getElementById('desc').value,
+                tags: document.getElementById('tags').value,
+                thumb: document.getElementById('thumb').value,
+                createdAt: new Date().getTime()
+            };
+            id ? await updateDoc(doc(db, "links", id), payload) : await addDoc(linksCol, payload);
+            closeForm();
+        };
+
+        window.deleteLink = async (id) => {
+            if (prompt("Password Admin:") === "123admin") {
+                if (confirm("Hapus?")) await deleteDoc(doc(db, "links", id));
+            } else { alert("Salah!"); }
+        };
+
+        window.copyLink = (url) => {
+            navigator.clipboard.writeText(url);
+            alert("Disalin!");
+        };
+
+        // --- Utilities ---
+        document.getElementById('search').oninput = (e) => {
+            const term = e.target.value.toLowerCase();
+            document.querySelectorAll('.card').forEach(c => {
+                c.style.display = c.innerText.toLowerCase().includes(term) ? 'flex' : 'none';
+            });
+        };
+
+        document.getElementById('theme-toggle').onclick = () => {
+            const body = document.body;
+            const isDark = body.getAttribute('data-theme') === 'dark';
+            body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+            document.getElementById('theme-toggle').className = isDark ? 'fas fa-moon' : 'fas fa-sun';
+        };
+    </script>
+</body>
+</html>
